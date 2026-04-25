@@ -1,0 +1,42 @@
+[Unit]
+Description=Warp Bot — Solana Trading Terminal
+Documentation=https://docs.warpbot.io
+After=network-online.target postgresql.service redis.service
+Wants=network-online.target
+Requires=postgresql.service redis.service
+
+[Service]
+Type=simple
+User=warpbot
+Group=warpbot
+WorkingDirectory=/opt/warpbot
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONPATH=/opt/warpbot
+EnvironmentFile=/opt/warpbot/.env
+
+ExecStart=/opt/warpbot/venv/bin/python main.py
+
+# Restart policy — resilient against crashes
+Restart=always
+RestartSec=5
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+# Process limits
+LimitNOFILE=65536
+LimitNPROC=4096
+
+# Security hardening
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/opt/warpbot /var/log/warpbot
+PrivateTmp=yes
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=warpbot
+
+[Install]
+WantedBy=multi-user.target

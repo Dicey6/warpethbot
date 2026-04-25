@@ -1,0 +1,63 @@
+modules = ["nodejs-24", "python-3.11"]
+
+[deployment]
+router = "application"
+deploymentTarget = "autoscale"
+
+[deployment.postBuild]
+args = ["pnpm", "store", "prune"]
+env = { "CI" = "true" }
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Warp Bot"
+
+[[workflows.workflow]]
+name = "Warp Bot"
+author = "agent"
+
+[workflows.workflow.metadata]
+outputType = "console"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "bash start.sh"
+
+[agent]
+stack = "PNPM_WORKSPACE"
+expertMode = true
+
+[postMerge]
+path = "scripts/post-merge.sh"
+timeoutMs = 20000
+
+[[ports]]
+localPort = 5173
+externalPort = 5173
+
+[[ports]]
+localPort = 8080
+externalPort = 8080
+
+[[ports]]
+localPort = 8081
+externalPort = 80
+
+[userenv]
+
+[userenv.shared]
+ENCRYPTION_KEY = "d3d698c6cb2d51007239646b6fd67d564bf5017bb043a3b334a71fc81a04e7ac"
+LOG_FILE = "logs/bot.log"
+REDIS_URL = "redis://localhost:6379/0"
+
+[nix]
+channel = "stable-25_05"
+packages = ["cargo", "libiconv", "libsodium", "libxcrypt", "openssl", "pkg-config", "postgresql", "rustc"]
